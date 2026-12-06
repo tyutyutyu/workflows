@@ -1,0 +1,28 @@
+---
+name: self-test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  call:
+    uses: ./.github/workflows/verify.yml
+    with:
+      working-directory: .
+
+  verify:
+    needs: call
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless the shared workflow succeeded
+        env:
+          CALL_RESULT: ${{ needs.call.result }}
+        run: |
+          echo "shared workflow result: ${CALL_RESULT}"
+          test "${CALL_RESULT}" = "success"

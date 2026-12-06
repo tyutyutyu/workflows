@@ -4,8 +4,16 @@ version: "3"
 
 # Development tasks deliberately have no `desc`; see the taskfile skill.
 tasks:
-  # Placeholder: add a dev:<check> task for every check the project gets and
-  # call it from here (see AGENTS.md).
+  install:
+    cmds:
+      - uv sync --locked
+
+  lint:
+    cmds:
+      - uv run actionlint
+      - uv run yamllint --strict .
+
   verify:
     cmds:
-      - echo "No checks configured yet; extend dev:verify (see AGENTS.md)."
+      - task: install
+      - task: lint

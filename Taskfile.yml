@@ -5,8 +5,8 @@ version: "3"
 includes:
   dev:
     taskfile: ./.tasks/development.yml
-  app:
-    taskfile: ./.tasks/business/app.yml
+  workflows:
+    taskfile: ./.tasks/business/workflows.yml
 
 tasks:
   default:

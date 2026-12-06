@@ -1,0 +1,15 @@
+[project]
+name = "workflows"
+version = "0.0.0"
+description = "Shared reusable GitHub Actions workflows for the tyutyutyu repositories."
+requires-python = ">=3.15"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "actionlint-py>=1.7.12.25",
+    "yamllint>=1.38.0",
+]
