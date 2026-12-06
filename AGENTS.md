@@ -6,13 +6,15 @@
 
 ## Toolchain
 
-No language toolchain is configured yet. `dev:verify` is a placeholder that only reports this; replace its placeholder command with the first real check as soon as the project gets code, tests, or analysis.
+Python with uv (`pyproject.toml`, `uv.lock`, `.python-version`; not a packaged project). Dev dependencies: `actionlint-py` (workflow linter) and `yamllint`, configured in `.yamllint.yml`. Run everything through `task`.
 
 ## Commands
 
 ```bash
 task                # list business tasks
 task --list-all     # also list the dev:* development tasks
+task workflows:lint # lint the workflows (actionlint and yamllint)
+task dev:install    # uv sync --locked
 task dev:verify     # run every quality gate; must exit 0
 ```
 

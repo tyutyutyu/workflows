@@ -15,3 +15,5 @@ CLAUDE.local.md
 .claude/worktrees/
 .claude/scheduled_tasks.lock
 # <<< github-manager: gitignore-baseline
+
+.venv/

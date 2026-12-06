@@ -1,0 +1,17 @@
+---
+extends: default
+
+ignore: |
+  .venv/
+
+rules:
+  truthy:
+    check-keys: false
+  # Backlog.md and actionlint manage these files; do not reformat them.
+  document-start:
+    ignore: |
+      .backlog/config.yml
+      .github/actionlint.yaml
+  line-length:
+    ignore: |
+      .github/actionlint.yaml

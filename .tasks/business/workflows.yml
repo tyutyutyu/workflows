@@ -1,0 +1,9 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  lint:
+    desc: Lint the GitHub Actions workflows (actionlint and yamllint)
+    cmds:
+      - task: :dev:lint
