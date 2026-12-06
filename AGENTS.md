@@ -36,6 +36,8 @@ Never leave a check that runs only manually or only in CI. `dev:verify` must not
 
 ## Conventions
 
+- Project terms are defined in [GLOSSARY.md](GLOSSARY.md); use them with that meaning.
+- Language: code, comments, README and agent files in English; Backlog tasks and decisions in Hungarian.
 - Use Conventional Commit messages (`feat: ...`, `fix: ...`, `chore: ...`).
 - Do not commit generated files, caches, local environment files, or secrets.
 - Do not weaken a quality gate (thresholds, broad ignores, disabled rules) to make `dev:verify` pass; fix the cause or ask.
