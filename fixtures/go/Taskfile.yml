@@ -1,0 +1,18 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  dev:verify:
+    cmds:
+      - go build -o /dev/null ./...
+      - |
+        want="$(sed -n 's/^go //p' go.mod)"
+        have="$(go version | sed 's/^go version go\([0-9.]*\).*/\1/')"
+        case "${have}" in
+          "${want}" | "${want}".*) echo "go ${have} matches go.mod (${want})" ;;
+          *)
+            echo "go ${have} does not match go.mod (${want})" >&2
+            exit 1
+            ;;
+        esac

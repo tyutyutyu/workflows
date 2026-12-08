@@ -1,0 +1,9 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  dev:verify:
+    cmds:
+      - echo "The failing fixture stops on purpose."
+      - exit 1

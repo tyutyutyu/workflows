@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+version: "3"
+
+tasks:
+  dev:verify:
+    cmds:
+      - ./gradlew --version
+      - |
+        want="$(tr -d '\n' < .java-version)"
+        want="${want%%.*}"
+        banner="$(java -version 2>&1 | head -n 1)"
+        have="$(echo "${banner}" | sed -n 's/.* version "\([0-9]*\).*/\1/p')"
+        if [ "${have}" != "${want}" ]; then
+          echo "java ${have} does not match .java-version (${want})" >&2
+          exit 1
+        fi
+        echo "java ${have} matches .java-version (${want})"
+      - |
+        if [ -z "${ANDROID_HOME:-}" ]; then
+          echo "ANDROID_HOME is not set" >&2
+          exit 1
+        fi
+        echo "ANDROID_HOME=${ANDROID_HOME}"
+      - sdkmanager --version
