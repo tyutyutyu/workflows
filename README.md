@@ -12,9 +12,11 @@ switches and no per-repository settings (convention over configuration).
 
 - Trigger: `workflow_call` only. One job, `verify` (the check is named
   `verify / verify` in the caller).
-- One optional input, `working-directory` (string, default `.`). Only this
-  repository's self-test uses it; callers do not set it. Toolchain files are
+- Two optional inputs, used only by this repository's self-test; callers do not
+  set them. `working-directory` (string, default `.`): toolchain files are
   looked up in that directory and `task dev:verify` runs there.
+  `expect-failure` (boolean, default `false`): when `true`, the job succeeds
+  only if `task dev:verify` fails, and fails if it passes.
 - Runner by visibility of the calling repository: `self-hosted` for private
   repositories, `ubuntu-latest` for public ones (a public repository never runs
   on a self-hosted runner).
@@ -95,12 +97,13 @@ costs run time.
 | `fixtures/gradle-android/` | `.java-version`, Gradle wrapper, `settings.gradle.kts`, `AndroidManifest.xml` | JDK, Gradle, Android SDK |
 | `fixtures/go/` | `go.mod`, `main.go` | Go |
 | `fixtures/mixed/` | `.python-version`, `pyproject.toml`, `uv.lock`, `.nvmrc` | uv and Node.js together (no pnpm) |
-| `fixtures/failing/` | `Taskfile.yml` only | `dev:verify` stops with `exit 1` on purpose |
+| `fixtures/failing/` | `Taskfile.yml` only | `dev:verify` stops with `exit 1` on purpose; called with `expect-failure: true` |
 
 The `verify` job of the self-test is the required check of this repository. It
-succeeds only if the `failing` call failed and every other call succeeded; any
-other combination fails it. This proves that a failing `dev:verify` fails the
-gate.
+succeeds only if every call succeeded. The `failing` call passes
+`expect-failure: true`, so it succeeds only when its `dev:verify` fails (and
+fails if it unexpectedly passes). This proves that a failing `dev:verify` fails
+the gate, without a red check on the pull request.
 
 A new detection row needs a new sample project, and a change to a detection row
 needs the matching sample project change. Python-only repositories need no

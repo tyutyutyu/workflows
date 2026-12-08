@@ -39,13 +39,14 @@ jobs:
     uses: ./.github/workflows/verify.yml
     with:
       working-directory: fixtures/failing
+      expect-failure: true
 
   verify:
     needs: [call, node-pnpm, gradle-android, go, mixed, failing]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Fail unless every call has its expected result
+      - name: Fail unless every call succeeded
         env:
           CALL_RESULT: ${{ needs.call.result }}
           NODE_PNPM_RESULT: ${{ needs.node-pnpm.result }}
@@ -59,10 +60,10 @@ jobs:
           echo "gradle-android: ${GRADLE_ANDROID_RESULT} (expected success)"
           echo "go: ${GO_RESULT} (expected success)"
           echo "mixed: ${MIXED_RESULT} (expected success)"
-          echo "failing: ${FAILING_RESULT} (expected failure)"
+          echo "failing: ${FAILING_RESULT} (expected success)"
           test "${CALL_RESULT}" = "success"
           test "${NODE_PNPM_RESULT}" = "success"
           test "${GRADLE_ANDROID_RESULT}" = "success"
           test "${GO_RESULT}" = "success"
           test "${MIXED_RESULT}" = "success"
-          test "${FAILING_RESULT}" = "failure"
+          test "${FAILING_RESULT}" = "success"

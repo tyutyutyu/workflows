@@ -10,6 +10,13 @@ on:
         type: string
         required: false
         default: .
+      expect-failure:
+        description: >-
+          Invert the result of task dev:verify: the job succeeds only if
+          the task fails; used by the self-test only.
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -135,7 +142,18 @@ jobs:
         uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e  # v2.2.0
 
       - name: Run task dev:verify
-        run: task dev:verify
+        env:
+          EXPECT_FAILURE: ${{ inputs.expect-failure }}
+        run: |
+          if [ "${EXPECT_FAILURE}" != "true" ]; then
+            task dev:verify
+            exit 0
+          fi
+          if task dev:verify; then
+            echo "::error::task dev:verify passed but was expected to fail"
+            exit 1
+          fi
+          echo "task dev:verify failed as expected"
 
       - name: Upload the reports
         if: ${{ failure() }}
