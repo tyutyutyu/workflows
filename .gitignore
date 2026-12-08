@@ -17,3 +17,5 @@ CLAUDE.local.md
 # <<< github-manager: gitignore-baseline
 
 .venv/
+node_modules/
+.gradle/

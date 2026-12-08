@@ -21,8 +21,9 @@ switches and no per-repository settings (convention over configuration).
 - The job is skipped on pull requests opened from a `docs/` branch; a skipped
   job satisfies the required check.
 - `timeout-minutes: 30`, and a job-level `concurrency` group
-  `verify-<pull request number or run id>` that cancels superseded pull request
-  runs only.
+  `verify-<working directory>-<pull request number or run id>` that cancels
+  superseded pull request runs only. The working directory keeps the several
+  calls of the self-test apart.
 - `permissions: contents: read`; no secrets are used.
 - Checkout with `persist-credentials: false` and `fetch-depth: 0`, so
   `dev:verify` may run checks that read the history (for example gitleaks).
@@ -77,8 +78,33 @@ jobs:
 
 `.github/workflows/self-test.yml` calls the shared workflow from the same
 checkout (`uses: ./.github/workflows/verify.yml`), so a pull request tries its
-own version. Its `verify` job fails unless that call succeeded and is the
-required check of this repository.
+own version. It runs on pull requests and on pushes to `main`. Besides the
+repository itself (`call`), it calls the shared workflow once per sample
+project under `fixtures/` with `working-directory: fixtures/<name>`. Each
+sample project is as small as possible: the version files, a `Taskfile.yml`
+whose `dev:verify` checks that the expected tool is available in the version
+read from the version file, and just enough project files to try the toolchain.
+Lock files are generated with the real tool. Because detection looks for
+`AndroidManifest.xml` anywhere, the repository's own call (`call`) also sets up
+the Android SDK, due to the manifest of `fixtures/gradle-android/`; this only
+costs run time.
+
+| Sample project | Files | Detection rows exercised |
+| --- | --- | --- |
+| `fixtures/node-pnpm/` | `.nvmrc`, `package.json` (`packageManager`), `pnpm-lock.yaml` | pnpm, Node.js with the pnpm cache |
+| `fixtures/gradle-android/` | `.java-version`, Gradle wrapper, `settings.gradle.kts`, `AndroidManifest.xml` | JDK, Gradle, Android SDK |
+| `fixtures/go/` | `go.mod`, `main.go` | Go |
+| `fixtures/mixed/` | `.python-version`, `pyproject.toml`, `uv.lock`, `.nvmrc` | uv and Node.js together (no pnpm) |
+| `fixtures/failing/` | `Taskfile.yml` only | `dev:verify` stops with `exit 1` on purpose |
+
+The `verify` job of the self-test is the required check of this repository. It
+succeeds only if the `failing` call failed and every other call succeeded; any
+other combination fails it. This proves that a failing `dev:verify` fails the
+gate.
+
+A new detection row needs a new sample project, and a change to a detection row
+needs the matching sample project change. Python-only repositories need no
+sample project: the repository's own call covers uv.
 
 ## Development
 

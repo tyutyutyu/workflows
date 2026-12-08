@@ -15,14 +15,54 @@ jobs:
     with:
       working-directory: .
 
+  node-pnpm:
+    uses: ./.github/workflows/verify.yml
+    with:
+      working-directory: fixtures/node-pnpm
+
+  gradle-android:
+    uses: ./.github/workflows/verify.yml
+    with:
+      working-directory: fixtures/gradle-android
+
+  go:
+    uses: ./.github/workflows/verify.yml
+    with:
+      working-directory: fixtures/go
+
+  mixed:
+    uses: ./.github/workflows/verify.yml
+    with:
+      working-directory: fixtures/mixed
+
+  failing:
+    uses: ./.github/workflows/verify.yml
+    with:
+      working-directory: fixtures/failing
+
   verify:
-    needs: call
+    needs: [call, node-pnpm, gradle-android, go, mixed, failing]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
-      - name: Fail unless the shared workflow succeeded
+      - name: Fail unless every call has its expected result
         env:
           CALL_RESULT: ${{ needs.call.result }}
+          NODE_PNPM_RESULT: ${{ needs.node-pnpm.result }}
+          GRADLE_ANDROID_RESULT: ${{ needs.gradle-android.result }}
+          GO_RESULT: ${{ needs.go.result }}
+          MIXED_RESULT: ${{ needs.mixed.result }}
+          FAILING_RESULT: ${{ needs.failing.result }}
         run: |
-          echo "shared workflow result: ${CALL_RESULT}"
+          echo "call: ${CALL_RESULT} (expected success)"
+          echo "node-pnpm: ${NODE_PNPM_RESULT} (expected success)"
+          echo "gradle-android: ${GRADLE_ANDROID_RESULT} (expected success)"
+          echo "go: ${GO_RESULT} (expected success)"
+          echo "mixed: ${MIXED_RESULT} (expected success)"
+          echo "failing: ${FAILING_RESULT} (expected failure)"
           test "${CALL_RESULT}" = "success"
+          test "${NODE_PNPM_RESULT}" = "success"
+          test "${GRADLE_ANDROID_RESULT}" = "success"
+          test "${GO_RESULT}" = "success"
+          test "${MIXED_RESULT}" = "success"
+          test "${FAILING_RESULT}" = "failure"

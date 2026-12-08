@@ -25,7 +25,9 @@ jobs:
       !startsWith(github.head_ref, 'docs/') }}
     timeout-minutes: 30
     concurrency:
-      group: verify-${{ github.event.pull_request.number || github.run_id }}
+      group: >-
+        verify-${{ inputs.working-directory }}-${{
+        github.event.pull_request.number || github.run_id }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     permissions:
       contents: read

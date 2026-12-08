@@ -1,0 +1,6 @@
+{
+  "name": "node-pnpm-fixture",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.14.0"
+}
