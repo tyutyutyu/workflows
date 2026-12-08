@@ -43,6 +43,7 @@ Never leave a check that runs only manually or only in CI. `dev:verify` must not
 - Use Conventional Commit messages (`feat: ...`, `fix: ...`, `chore: ...`).
 - Do not commit generated files, caches, local environment files, or secrets.
 - Changing a detection row of `.github/workflows/verify.yml` requires changing the matching sample project under `fixtures/` in the same change; a new row needs a new sample project (see the README "Self-test" section).
+- Move the `v1` tag by hand only with the rollback step in the README "Versioning and rollback" section; the `release` job of `self-test.yml` moves it otherwise.
 - Do not weaken a quality gate (thresholds, broad ignores, disabled rules) to make `dev:verify` pass; fix the cause or ask.
 
 <!-- BACKLOG.MD GUIDELINES START -->

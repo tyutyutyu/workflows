@@ -67,3 +67,37 @@ jobs:
           test "${GO_RESULT}" = "success"
           test "${MIXED_RESULT}" = "success"
           test "${FAILING_RESULT}" = "success"
+
+  release:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - name: Check out the repository
+        # yamllint disable-line rule:line-length
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          # The credential is needed to push the v1 tag.
+          persist-credentials: true
+      - name: Move the v1 tag to this commit
+        run: |
+          remote_main="$(git ls-remote --exit-code origin refs/heads/main)"
+          main_tip="${remote_main%%[[:space:]]*}"
+          if [ -z "${main_tip}" ]; then
+            echo "Could not determine the tip of main." >&2
+            exit 1
+          fi
+          if [ "${main_tip}" != "${GITHUB_SHA}" ]; then
+            echo "Commit ${GITHUB_SHA} is no longer the tip of main" \
+              "(${main_tip}); leaving v1 unchanged."
+            exit 0
+          fi
+          git tag --force v1 "${GITHUB_SHA}"
+          git push --force origin refs/tags/v1
+          echo "Moved v1 to ${GITHUB_SHA}."

@@ -109,6 +109,26 @@ A new detection row needs a new sample project, and a change to a detection row
 needs the matching sample project change. Python-only repositories need no
 sample project: the repository's own call covers uv.
 
+## Versioning and rollback
+
+Callers use the moving `v1` tag, so a change to the shared workflow reaches
+every repository without a new commit there. The `release` job of the self-test
+moves `v1` to the commit of a push to `main` once the `verify` job of the
+self-test is green. If that commit is no longer the tip of `main` (a newer push
+landed while the run was going), the job ends successfully without touching the
+tag and says so in its log.
+
+To roll back a faulty change:
+
+- Revert the change with a pull request. After the self-test is green on
+  `main`, `v1` moves to the fixed tip by itself.
+- In an emergency, move the tag back by hand:
+  `git push --force origin <good-commit>:refs/tags/v1`. The next green run on
+  `main` moves `v1` forward again, so the faulty change must be reverted as well.
+
+A change that is not compatible with the callers needs a new major tag (`v2`).
+Introducing it, and switching the callers to it, is a manual decision.
+
 ## Development
 
 ```bash
